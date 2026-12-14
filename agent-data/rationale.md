@@ -20,8 +20,9 @@ not know its cost.
 - **A boundary sentence is not rationale.** A sentence saying what a rule does not cover is the
   rule, and stays in AGENTS.md. What moves here is argument: why the rule exists, what it cost to
   learn, what the alternatives were.
-- **Speculation is marked** as everywhere else ("We think ...", prose.md's [Speculation
-  marker](prose.md#speculation-marker)), so a reader can tell the measured from the inferred.
+- **Speculation is marked** as everywhere else ("We think ...", prose.md's
+  [Speculation marker](prose.md#speculation-marker)), so a reader can tell the measured from the
+  inferred.
 
 ## Rules
 
@@ -46,12 +47,13 @@ differently next time.
 ## Terminology
 
 **Retired names.** "Bot repo" (2026-08-21), when the code respelled the side `agent`. "Instruction
-files", an earlier name for the agent-files. "Ladder (sub-cycle)" for a local ladder, under [Local
-ladders](#local-ladders). "Project layer" (2026-10-18), the project's own agent-files, retired when
-the one file it named became local ([custom.md](#custommd)). "Trunk" (2026-11-10), the one bookmark
-every cycle was assumed to land on, `[cycle] trunk` else `main`, retired for the target, named on
-the command each time. "`--onto`" (2026-11-11), the closing's flag for the target, retired with
-`commit --closing` for `cycle --close --trapezoid <target>` and `cycle --land <target>`.
+files", an earlier name for the agent-files. "Ladder (sub-cycle)" for a local ladder, under
+[Local ladders](#local-ladders). "Project layer" (2026-10-18), the project's own agent-files,
+retired when the one file it named became local ([custom.md](#custommd)). "Trunk" (2026-11-10), the
+one bookmark every cycle was assumed to land on, `[cycle] trunk` else `main`, retired for the
+target, named on the command each time. "`--onto`" (2026-11-11), the closing's flag for the target,
+retired with `commit --closing` for `cycle close <target>`, a trapezoid's, and
+`cycle land <target>`.
 
 **No target is assumed** (wink, 2026-11-10) because a bookmark made is likely, not certainly, the
 one a cycle lands on, and a release branch is a target as much as `main` is. A default would guess,
@@ -162,27 +164,49 @@ sometimes cheat, and the rule is still the rule.
 
 Pushing to the bookmark makes the work durable and visible, but landing on `main` is publication,
 and that is the line the rules divide at. The series is kept self-consistent before landing so the
-branch reads as one coherent ladder. Amending content rather than re-describing keeps [No
-re-describe without coordinating](jj.md#re-describing-coordinate-first-and-keep-the-trailer)
+branch reads as one coherent ladder. Amending content rather than re-describing keeps
+[No re-describe without coordinating](jj.md#re-describing-coordinate-first-and-keep-the-trailer)
 intact and lets the `ochid:` trailers ride along: they carry change ids, which survive a rewrite.
 
 ### Cycle shape
 
-The tool tells the shapes apart by counting, with no title to read, and a cycle need not decide its
-shape before its first commit: it is single-step until a second commit makes it a ladder. A dead end
-lands because its commits are named by agent-repo trailers, and landing keeps every rung reachable.
+The stage that ends a cycle says its shape, `cycle close`, a trapezoid by default, `--linear`, or
+`--squash` one commit, so no title is read, no count is guessed at, and a cycle need not decide its
+shape before its end (wink + agent, 2026-11-20). One ending stage, its shape an option (wink,
+2026-11-23), where `cycle squash` was a second: a cycle closed as a trapezoid could not then be made
+one commit, and `close --squash` on the closed draft now converts it, as the trapezoid and linear
+closings were to convert. `cycle squash` came back as that squash's own stage, the convert included,
+once each step of a Land became a command of its own. A dead end lands because its commits are named
+by agent-repo trailers, and landing keeps every rung reachable.
+
+**A ladder may be squashed, its agent side re-pointed** (wink, 2026-11-20): the rule "a ladder lands
+as a trapezoid, never squashed" stood because a squash kept one rung's change id and left every
+agent commit naming the others dangling. `close --squash` keeps the opening's change id and rewrites
+the description of each agent commit naming a rung to name it, the 1:M shape the links already
+allowed, so every `ochid:` resolves and the agent-repo keeps its per-rung history. A rung a remote
+bookmark other than the cycle's reaches is never rewritten, its history published, and an agent
+commit `main@origin` reaches is rewritten only with `--yes`, the next agent push then forced.
+
+**Stages are subcommands** (wink, 2026-11-19): the flags below were for chaining, which a
+subcommand keeps with its later stages as flags, `cycle close --land main --push`, and as flags
+every stage shared one argument list, a flag another stage owned refused by hand. `cycle plan
+start|commit`, `ladder`, `status`, `close`, `squash`, `land`, and `push`, with `rung
+next|stop|commit` for a rung's acts, superseding the next paragraph, `squash` since folded into
+`close` as its option.
 
 **One command, its stages flags** (wink, 2026-11-11): `commit` made a rung, an opening, a closing
 that was a merge or a rewrite in place, moved the record, landed, pushed, and described an older
 commit, and most of the flow's surprises were in how those flags combined. `cycle --open`,
 `--commit`, `--close`, and `--land` take the cycle's acts out of it, flags and not subcommands
-because every `vc-x1` command is `command --options`, and the opening is the first commit, seen
-and not flagged, since `--open` and `--opening` differed by three letters and meant two things.
+because they chain in one invocation, `cycle --close --land main` for one, where a group of
+separate acts, each with its own flags, is a command with subcommands, `check config` and `check
+desc` for two (wink, 2026-11-17). The opening is the first commit, seen and not flagged, since `--open` and `--opening` differed by three letters and meant two things.
 
 **Every cycle has an opening and a closing** (wink, 2026-11-11), and in a single-step cycle the
 closing is squashed into the opening, so there is one flow and the shape picks the commits.
 
-**The shape is named, the count checks it** (wink, 2026-11-13), where the count alone had decided
+**The shape is named, the count checks it** (wink, 2026-11-13, superseded 2026-11-20 by the shape
+said by the ending stage), where the count alone had decided
 it since 2026-11-11. The count is unambiguous over no commit and over two or more, and over one it
 guessed: a single-step cycle whose opening was committed early and a ladder with only its opening
 made are the same branch, and the guess squashed the second's closing into its opening, retitling
@@ -190,17 +214,40 @@ it. Named at the closing, the shape is still decided only when it is known, and 
 wrong name into a refusal. Found testing in `~/tmp/wt-21-6`.
 
 **Linear is the user's to ask for**: a trapezoid joins a target that moved and keeps one commit per
-cycle on the first-parent line, so the rules close with `--trapezoid`, and the flag being the
-trapezoid's is wink's design (2026-11-10), a closing without it being a plain commit.
+cycle on the first-parent line, so the rules close with one. It is the default with no flag, the
+target named as `cycle close <target>`, a bare `cycle close` refused since a target is never
+assumed, and `--linear` asks for the plain commit (wink, 2026-11-23), where `--trapezoid <target>`
+had asked for the merge and no flag made it linear (wink, 2026-11-10).
+
+**A single-step is the plan, one rung, and `close --squash`** (wink, 2026-11-23): the one-heading
+plan, the bare `rung next --ver` that made it, and `rung commit --record` were three more ways to
+one commit, each a shape the ladder's grammar, `rung next`, and `rung commit` carried. With `plan
+start` then `close --squash` a recorded single-step needs neither a hand edit nor `[version]`.
+
+**Informal commits iterate on one bookmark** (wink, 2026-11-23): `rung commit --title` advances the
+bookmark on `@-`, so a run of commits with no record is one branch and one Land, where each had
+made a bookmark of its own. A bookmark is moved forward freely, nothing stranded, sideways only when
+asked, as jj gates it by `--allow-backwards`, and never a target, since development is never done
+on one.
+
+### Recipes
+
+**A recipe names each command, and its `--help` defines it** (wink, 2026-12-07, in **docs: a cycle
+is a list of commands, each linked to its definition**), because the cycle was restated in
+`AGENTS.md` and again in `README.md`, and the restatement drifted, the README's review loop going
+stale the day the per-rung flow changed. The order is the agent's to know and lives here, what a
+command does is the binary's to say and lives in its help, which always matches the binary run, a
+dev build mid-cycle included, and a reference carried in the set would have nearly doubled it. A
+test finds every command the docs name, so a rename or a retirement cannot leave one naming the old.
 
 ### Unplanned work
 
 The docs interlude, a commit landed on `main`'s line between cycles, is retired (2026-08-27). A
-single-step cycle is the same one commit with a bookmark, a record, and a landing, and the five
-docs commits that went to `main` as interludes are the case against the exception ([Cycles run on
-a bookmark](#cycles-run-on-a-bookmark)). The choice between a rung and an entry is the user's
-because it depends on what they want from the running cycle at that moment, which no rule can
-know.
+single-step cycle is the same one commit with a bookmark, a record, and a landing, and the five docs
+commits that went to `main` as interludes are the case against the exception
+([Cycles run on a bookmark](#cycles-run-on-a-bookmark)). The choice between a rung and an entry is
+the user's because it depends on what they want from the running cycle at that moment, which no rule
+can know.
 
 The set-aside sentence (2026-09-05, a patch then, a jj commit since a cleanup of `tmp/` lost two patches): a rename arrived while the working copy held the next rung's
 guide edit, and the inserted rung would have carried both. Setting the edit aside as a patch and
@@ -245,8 +292,8 @@ every commit of a cycle matches a rung, or the tool errors.
 blocked entry cannot hold a place in the order: the first entry means "next", and a blocked entry
 there would say "do this" to every reader when the answer is "cannot" (wink, 2026-08-27).
 
-**The bookmark is made first, by `vc-x1 cycle --open`** (wink, 2026-11-10, `vc-x1 open` until
-2026-11-11), because the record, the
+**The bookmark is made first, by `vc-x1 cycle plan start`** (wink, 2026-11-10, `open` until
+2026-11-11, `cycle --open` until 2026-11-21), because the record, the
 ladder, and the bump are a cycle's first edits, and made before its bookmark they sit on no branch,
 a single-step cycle's included. It goes on `@`, so it follows the change into the opening, and a
 command makes it rather than `jj bookmark create` for the name, the title's slug by the anchor
@@ -259,17 +306,21 @@ the opening's push publishes it, a rung's push.
 pass while its banner claim is false: a seven-cycle program opened against "end subprocess spawning"
 and its close-out claimed the goal met, with about twenty spawn sites surviving, two inside the
 facade the program built (found 2026-08-06 at the 0.78.3 review, and retired by the 0.79.0 cycle,
-chores-17's [refactor: retire the remaining jj
-spawns](https://github.com/winksaville/vc-x1/blob/2dc8d969c3f3/notes/chores/chores-17.md#refactor-retire-the-remaining-jj-spawns)).
-Being provisional,
-the check can also be revised *toward* what was achieved, which is the same failure by a slower
-route, so a changed check is one of the things the deliberation exists to justify.
+chores-17's
+[refactor: retire the remaining jj spawns](https://github.com/winksaville/vc-x1/blob/2dc8d969c3f3/notes/chores/chores-17.md#refactor-retire-the-remaining-jj-spawns)).
+Being provisional, the check can also be revised *toward* what was achieved, which is the same
+failure by a slower route, so a changed check is one of the things the deliberation exists to
+justify.
 
 **Deliberation comes before the opening commit** (wink, 2026-11-11), so the opening carries the
 plan and its review is of the plan, before any work. The cost is a working copy uncommitted while
-the plan is talked through, so the user is free to commit the setup first. `cycle --open` writes
-the record's mechanical parts, whose shape the agent-files define, so the tool knows them without
-knowing the work.
+the plan is talked through, so the user is free to commit the setup first. `cycle plan start`
+writes the record's mechanical parts, whose shape the agent-files define, so the tool knows them
+without knowing the work.
+
+**The plan is started and committed** (wink, 2026-11-21): `cycle plan start` and `cycle plan
+commit` make it a phase of its own, since starting the opening by `rung next` treated the plan as a
+work rung, marking it `(current)` while it was deliberated.
 
 ### The per-rung flow
 
@@ -292,8 +343,40 @@ a full validation failed once with no code changed, the retry passed and was rep
 result, and the cause, found later, was a test that changed a process-wide environment variable
 while another test read it.
 
-**The work-review stop carries no description** because a description beside the work review
-collapses two stops into one and describes work the review may still change.
+**The review is of a local commit, its fixes squashed in** (wink, 2026-12-06) because a review of
+the working copy ran a build whose version carried the working copy's change id, which no edit
+changes, so every build of a review printed one version and what was tested was not known for
+certain. A commit's id changes with every squash, so each iteration's build names the commit it was
+made from, and approving changes nothing in it, the draft push being the approval, so the commit
+approved is the one tested. The review commit is a pair from the first, so a crash mid-review loses
+at most the session's tail, and `rung squash` checks `@-` is the rung's before it folds, so a fix
+never lands in the wrong commit. Its description is written with it, a local one that can still
+change before the Land, so the review of the work is not of the words.
+
+**A rung's diff is read before its commit** (wink, 2026-12-08) because an editor's list of changed
+files, Zed's Changes tab for one, shows the working copy alone: a committed rung is read as one long
+diff with no way to open a file of it. The commit was put first so the build tested names it, which
+the test needs and the read does not, so the read comes first, of `@`, and the commit, the
+validation, and the install follow its approval, before the test. The first read and a fix's are
+then one form. The formatter runs before the read because the full validate would otherwise rewrite
+files after it.
+
+**A fix is read as its diff before its squash** (wink, 2026-12-07) because a fix squashed at once
+leaves the review commit showing the whole rung, the fix buried in it, and what changed since the
+last look is a `jj interdiff` the user has to ask for. Left in `@`, the fix is its own diff, read
+alone, and once approved it is squashed, validated, and installed, so the build tested still names
+the commit it was made from. A local ladder, each fix a jj commit, gives a build per fix but must be
+collapsed after, and a build of an unread fix is tested before anyone knows it is wanted.
+
+**The approving word says what follows the commit** (wink, 2026-11-18) because "continue" and "go"
+were both approval and nothing said whether the next rung began, so an agent read the word as
+leave to go on while the user wanted to stop and look at the commit, the ladder, and the Todos.
+"commit" stops after it, the deliberate pause, and "go" or "continue" carries on, the streamlined
+run, so the user picks the pace at each rung with no extra question.
+
+**The flow names tasks, not commands** (wink, 2026-11-16): validation, the build, and the install
+are the work's, a C project's nothing like a Rust one's, so the agent-files say validate and
+install and `CONTRIBUTING.md`'s Tasks says how, the project's commands its own.
 
 **The `(done)` flip waits for "done" to be true** because before it the user may still reject or
 reshape the work the marker would claim.
@@ -307,16 +390,41 @@ knowledge of the manifest. The flag that commits anyway is named, `--same-versio
 `--yes`, which is the user's approval of a forced push and would become a switch for any question.
 The marker steps left the flow with the ladder becoming the tool's.
 
+**`--ver` runs the project's bump at a step's start** (wink, 2026-11-20): `rung next --ver` and
+`cycle plan start --ver` run the command the config's `[version] bump` names, so the project's own
+tool still writes the version and `vc-x1` only invokes it. At the start and not the commit, since a
+bump at the commit changes the manifest after the validation and the review, a tree no one
+validated.
+
+**A rung is started and ended** (wink, 2026-11-19): a commit that wrote the next rung `(current)`
+committed a prediction as a fact, so the marker is the working copy's, `rung next` writing it and
+the rung's commit clearing it, and no commit's tree claims work not yet begun.
+
 ### Committing vs pushing
 
 A local commit can be reworked and a push cannot easily be taken back, so the safe act is the one done
 by doing nothing, and publishing has one place to gate.
 
-#### A cycle is local by default
+**The scope has a default and the agent names it anyway** (wink, 2026-11-28, **feat: every required
+argument is a positional**) because typing `-s b` on nearly every write was the cost of a rule
+whose point, a write never landing on a repo nobody named, a default serves as well when it never
+reaches past the repo it runs in and says what it chose. The agent still names it, so a command in
+the transcript shows its shape without the reader working out where it ran.
 
-Local is the default because the Land is where the decision is, so one approval belongs there.
-Nothing published can name a rung, so reshaping a ladder costs nothing, and a link names a change
-id, which a reshape keeps. The first cycle run this way changed its ladder several times at no cost.
+#### A cycle is pushed by default
+
+A draft push per commit is the default (wink, 2026-11-29) because a copy off the machine is what a
+long cycle needs, and a default the user must remember to override is what failed: **feat: repo
+commands take the whole workspace** ran two days and 11 commits on each side with one machine
+holding them, found on a flight. The commit's approval covers its push, since a prompt per rung is
+a question asked every rung with the same answer, and the Land keeps its own approval, being the
+decision that makes the cycle permanent.
+
+A reshape still costs little, which was local's argument (2026-11-03): a link names a change id,
+which a reshape keeps, and a pushed rung rewritten is a forced push of a topic bookmark, which the
+stage asks about, or of the agent's `main`, which the routine `squash-push -s a` after a session
+already rewrites, only the user pushing that journal. Local stays a bend, the user's word or
+`custom.md`, for a session without a connection or a cycle not for others' eyes.
 
 **The user decides when each side commits and publishes** (wink, 2026-11-03) because the user is
 always in control: the per-rung pairs came first, the local cycle after, and neither is the only
@@ -336,10 +444,24 @@ squash-push. Lost: GitHub's one click to the agent commit, and the transcript pi
 
 ### Commit description
 
+**The solution may list what the commit does** (wink, 2026-12-06, a local trial) because a rung that
+does several things forced them into one sentence, a run-on a reader parses to find each, where a
+list of a few words an item is read at a glance. It stays one `--body` with its sentence, so no value
+opens with a hyphen, and the record keeps the full account. Kept to agent-files v0.3.1 if the cycle
+that tried it likes it, and decided there.
+
 No version in title or body because a version is stable only once it lands, and a history rewrite
 can renumber it. No file list because the diff is the mechanical record. No deliberation because the
 cycle-record, todo, and the session the `ochid:` trailer names hold that, each reachable from the
 commit by construction.
+
+**The pointer is the heading's own line** (wink, 2026-11-18, from zc-ring-x1) because `TODO.md`
+is long, and a line number goes stale at its next edit and an anchor gains a suffix when a heading
+repeats, where the heading's text is found by a search at any commit, the block in `## In
+Progress` or `## Closed`. On a line of its own, unquoted and unwrapped, it is copied whole and
+searched as is, and its `#`s land the search on the heading, not the ladder or the title, which
+repeat its words. A message reworded through git's editor loses it, since git strips a line opening
+with `#` there, where jj keeps it.
 
 No top-level `-` and a pointer body for bookends because the earlier form was read wrong by its own
 author twice in one day (2026-08-22): an opening's body restated the cycle's problem and then hung
@@ -363,13 +485,28 @@ delegated cycle that skipped a record would leave the deferred reviewer nothing 
 a coordinated force-push of history someone else may already hold. Approval is the one moment the
 user can still say no at no cost.
 
+**A commit's approval covers its draft push** (wink, 2026-11-29) because a draft is the cycle's own
+bookmark, which no one builds on, so its push is a backup more than a publish, and the review that
+approved the commit already said yes to its content. A forced draft push is asked about all the
+same, since a rewrite is a choice the commit's approval did not make.
+
+**The agent names what it pushes** (wink, 2026-12-02) because a bare push lists what could be sent
+and asks, and an agent that answered with `--yes` would approve a list the user never saw. A named
+push says in the command what goes out, so the approval the user gave is of that.
+
 #### At rest
+
+**The hard stop is the publish's** (wink, 2026-11-29) because with a draft push per commit a stop
+after every push would stop every rung and undo "go". The stop exists so nothing follows what
+makes the cycle permanent, and only the Land's publish does.
 
 The agent-repo is a live journal, so everything after a publishing command, its own record included,
 lands after it, and the agent cannot bring its own `@` to a fixed point. So the session's tail is
 folded by the user after the session, the one moment the journal is still, by a squash-push into
 the last agent commit, which keeps the change id the `ochid:`s name (wink, 2026-11-09). An archive
-wants both repos clean. After a Land the agent published, the tail rides the next opening.
+wants both repos clean. After a Land the agent published, the tail rides the next opening. So
+"clean" at rest is the work `@` alone (wink, 2026-12-02), the agent `@` holding the tail until one
+of the two takes it, and a push needs neither clean, since it sends bookmarks and makes no commit.
 
 A forced push asks rather than refuses (wink, 2026-11-09). A topic bookmark has few readers or
 none until it is published for merging, and even then a mistake found after the push wants an
@@ -399,6 +536,12 @@ rewrites the landmark just landed and verified. The cost, notes written before t
 suits a close-out. The shape is in the closing so it is in the commit that was reviewed, rather than a
 reshape at Land made after it.
 
+The notes are empty at a closing by default (wink, 2026-12-07) because a section the writer only
+adds to grows into a log: a delegated run of six cycles left a status report, a deferred install, a
+stray typo, and a pointer at uncommitted edits, each of which had a better home, the closed records,
+a Waiting entry, a Todo, and the next opening. A note's home is where the next session acts on it,
+and the notes keep only what has none.
+
 Each close-out step exists because a close-out once went wrong without it.
 
 - The finished block moves to `## Closed` so the finalized record exists in a tree
@@ -413,10 +556,11 @@ Each close-out step exists because a close-out once went wrong without it.
   itself, so the step says what must be written down before the exit.
 - The size row is recorded only when an agent-file changed (wink, 2026-09-16) because the table
   is the count's history, and a row repeating the last one records nothing.
-- The `(current)` / `(done)` markers stay in the closed block (wink, 2026-08-28) because they have
-  value: the finished block is the ladder as it was worked, and a closed block is one every rung of
-  which reads `(done)`, so a rung reading otherwise is a finding. The earlier "drop the markers"
-  step was one more transform of the record, of the kind [Cycle-record](#cycle-record) retired.
+- The `(done)` markers stay in the closed block (wink, 2026-08-28) because they have value,
+  `(current)` being the working copy's alone since 2026-11-20, so no commit carries it: the finished
+  block is the ladder as it was worked, and a closed block is one every rung of which reads
+  `(done)`, so a rung reading otherwise is a finding. The earlier "drop the markers" step was one
+  more transform of the record, of the kind [Cycle-record](#cycle-record) retired.
 - The single-step case is spelled out because a single-step close-out went wrong when it was left
   to analogy (2026-08-26): the agent treated the one commit as a closing rung.
   - The agent-repo commit took the title plus " closing" while the work-repo commit kept the bare
@@ -555,17 +699,37 @@ restated it seven times, and the two files without one never missed it.
 
 Until v0.3.0 this section also made a correction a direct edit of the payload, an agent-file change
 its own commit, convention work its own cycle, and a rule adopted ahead a resident of its agent-file
-rather than a holding file (measured 2026-08-19 to 2026-08-21, chores-17's [docs: empty
-custom-family into the pinned set and
-config](https://github.com/winksaville/vc-x1/blob/2dc8d969c3f3/notes/chores/chores-17.md#docs-empty-custom-family-into-the-pinned-set-and-config)).
+rather than a holding file (measured 2026-08-19 to 2026-08-21, chores-17's
+[docs: empty custom-family into the pinned set and config](https://github.com/winksaville/vc-x1/blob/2dc8d969c3f3/notes/chores/chores-17.md#docs-empty-custom-family-into-the-pinned-set-and-config)).
 The cycle **agent-files(proposal): v0.3.0** retired them, the proposal bullet covering what they
 guarded (wink, 2026-10-18).
 
+## CONTRIBUTING.md
+
+**The project has a committed layer** (wink + agent, 2026-11-16) because the two homes before it
+were wrong for it. The agent-files are every adopter's, so they cannot name one project's commands,
+and `custom.md` is one machine's, so what every clone needs was lost on a fresh clone: a session on
+another machine had no messaging protocol and could not send a message.
+
+**It is `CONTRIBUTING.md`** because a person working without an agent looks there for how to build
+and test a project, so the tasks are found the same way by both, and `.vc-config.md` is repo
+management's, not the work's.
+
+**It is read after `custom.md` and overridden by it** so one machine can still depart from what the
+project says, as it can from the agent-files.
+
+**It is required, its two headings fixed, and `vc-dr-apply` starts one** because a link in the
+agent-files should resolve in every repo they are applied to (wink, 2026-11-16), and a link to an
+optional file is broken wherever the file is missing.
+
 ## custom.md
 
-**custom.md is local and optional** (wink, 2026-10-18) because a committed one hands every clone of
-a public repo one machine's layer, its sibling paths and its standing permissions, and whoever
-clones it shares neither. So it is untracked, and the agent reads it when there is one.
+**custom.md is optional** (wink, 2026-10-18), and the agent reads it when there is one. **It is
+committed or ignored, the user's choice** (wink, 2026-11-18): the rule says what the file does and
+not how it is tracked, since a family that shares one layer across its clones commits it, and a
+public repo whose layer is one machine's, its sibling paths and standing permissions, ignores it,
+whoever clones it sharing neither. A committed one is published, so what is one person's stays out
+of it or the file stays ignored.
 
 **It is read first and overrides** because it is the workspace's own word, and **it holds what is
 local to the workspace** because a change every clone needs is a cycle on the agent-file it belongs
@@ -601,6 +765,13 @@ convention is for, and they hold without the lints.
 trailers, is expressed in jj terms, and the git backend is only its storage. Driving the repo with
 raw `git` invites state the jj documentation here does not describe.
 
+**vc-x1 before jj in a cycle** (wink, 2026-12-04) because vc-x1 carries the model jj does not know,
+the pair, the scope, the bookends, the trailers, and the Land, so a raw jj write in a cycle can make
+a state the tool does not expect, a commit with no partner or a bookmark moved past a trailer. A
+reach for one is filed as a Todo, so the gap closes in the tool rather than living on as a
+workaround in the protocol. Read-only jj stays because it changes nothing and is how a state the
+tool did not expect gets seen and undone.
+
 ### Revsets
 
 **jj's own semantics are the one dialect** because an earlier house convention glossed `x..` as
@@ -631,8 +802,14 @@ survived only by being copied across by hand.
 ### Cycle bookmarks: create and land
 
 **The rule and the commands are separated** because the commands are the part expected to change:
-we think a `vc-x1 start-change <bookmark>` will eventually own the create half, replacing the
-create bullets and nothing else, while the rule in AGENTS.md stays as it is.
+the create half became `vc-x1 cycle plan start`'s, which replaced the create bullets and nothing
+else, while the rule in AGENTS.md stayed as it was.
+
+**The Land installs nothing**: landing the source and placing a binary on the machine are separate
+acts. The Land's install ran after the publish and placed a release build no validation had run,
+since every validation ran the unoptimized test build. Install now copies only a binary a
+validation kept, and the closing's validation tests the release build, so the plain name is placed
+by its own task, the user's to run after the Land or not.
 
 ## notes.md
 
@@ -653,6 +830,30 @@ The rule widened from typeable punctuation to the whole of prose form (2026-08-2
   a reader a judgment call and buys nothing.
 - Bullet form (wink, 2026-08-27): sentence bullets and thing-list bullets read differently, and a
   list that mixes them makes the reader decide which each one is.
+
+### A term is defined once, at a line's start
+
+`REV` and `REVSET` were used in the help, the README, and the agent-files and defined in none of
+them, and a search for either found uses alone (2026-12-04). The agent-files already wrote a
+definition as a line opening with the term and a colon, as Terminology's "Cycle: ...", with no rule
+saying so, so a term was defined by whoever thought of it. Markers of their own, `Term;` and the
+like, were weighed and left: the prose form bans the semicolon, and a colon at a line's start
+already marks a definition.
+
+### Line widths
+
+A link stays on one line (wink, 2026-11-25, a style 2026-11-27) because a wrapped link is found by
+neither a search for its text nor a check reading a line at a time, and a reader cannot tell at a
+glance that `[Working` and `practices](...)` are one link. The early break is ragged in the source
+alone, never rendered, a fair trade. It is a style and not a requirement, so `check markdown` counts
+the links and fails on none, the count keeping the number in view while older text re-wraps as it
+is touched.
+
+A code span stays on one line (wink, 2026-12-11) for the same search, and because a wrapped span
+can be cut: CommonMark ends a paragraph at a line that starts a block, so a span whose second line
+opens `## ` or `<dir` renders its backtick as text, and four such spans were found in vc-x1's own
+records, two of them rendering a phantom `## In Progress` heading. The cut is a failure, the wrap a
+style count, as for links.
 
 ### Semicolons
 
@@ -676,6 +877,11 @@ Paid in the same penultimate rung as the semicolons, for the reason given there.
 title, a plain greppable mention, so the ladder rung, the details heading, and the commit title
 must be verbatim identical for one mention to find all three, and no other identifier is kept
 ([Steps are named, not numbered](prose.md#steps-are-named-not-numbered)).
+
+A bookend's suffix is in parentheses (wink, 2026-12-12): as bare words a title's last words ran into
+it, "every config listing shares one renderer opening" reading as a "renderer opening". Over
+"- opening", which changes the heading's anchor, and "[opening]", a bracket inside the ladder link's
+own.
 
 ### Commit titles and descriptions
 
@@ -754,6 +960,15 @@ retired, and only `vc-x1-dev` 0.85.21-2 stamped the `orepo:` form the set descri
 build's banner names the set it embeds, not the behavior the set expects, so the versions are
 compared and the choice is the user's.
 
+**The dev build is run, not only installed** (wink, 2026-11-29), strongly recommended rather than
+required, at **fix: a local Land leaves both repos on the target**: that session installed
+`vc-x1-dev` after every rung, as the flow asks, and ran every step with the plain `vc-x1`, so the
+cycle's fix to the Land would have gone untested by its own Land, the one test of it on a real
+workspace. A dev build is what a cycle's later rungs are meant to run, and asking only at acquaint
+let a session that skipped the acquaint never ask. "Must" was judged too strong, a broken dev
+build or the user's word being reason enough for the plain name, so the default flips and the
+exception is said.
+
 ### Agent-files version
 
 **An empty file named by the version** (wink, 2026-09-01) because a listing then shows the number
@@ -770,10 +985,10 @@ output set the rule that keeps it one spelling: bare for a program's own banner 
 version is always the pair.
 
 **The suffix walks in the file name and never in a title** because a rung's title is its ladder
-line, which carries no version ([Steps are named, not
-numbered](prose.md#steps-are-named-not-numbered)), so a proposal cycle's rungs are told apart by
-the bookends while the file says at every commit whether the set is mid-cycle, which is what a copy
-taken from a draft bookmark needs to say on its face.
+line, which carries no version
+([Steps are named, not numbered](prose.md#steps-are-named-not-numbered)), so a proposal cycle's
+rungs are told apart by the bookends while the file says at every commit whether the set is
+mid-cycle, which is what a copy taken from a draft bookmark needs to say on its face.
 
 **Proposals bump and adoptions copy** because a proposal is the diff, and the bump is part of it,
 while an adoption takes a text that already has its number: the same title in two repos then reads
@@ -783,8 +998,8 @@ as the copy and its origin.
 the copy is whole, and it fails on a file an adopter edited after copying. Until v0.3.0 the copy
 took the adopters' shared project layer too, under `-c`, and it stopped when that layer became local
 ([custom.md](#custommd)). Since v0.3.0 the diff may be non-empty and still pass the adoption,
-printing the differences, because acceptance may differ from the proposal ([Changing the
-agent-files](../AGENTS.md#changing-the-agent-files)).
+printing the differences, because acceptance may differ from the proposal
+([Changing the agent-files](../AGENTS.md#changing-the-agent-files)).
 
 **A version names the text as proposed** (wink, 2026-10-18) because a number that named what each
 adopter agreed to would name a different text in each repo once acceptance may differ from the

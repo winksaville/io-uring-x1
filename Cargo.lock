@@ -157,7 +157,7 @@ dependencies = [
 
 [[package]]
 name = "io-uring-x1"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "clap",
  "rustix",
@@ -402,17 +402,10 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.0.0"
+version = "0.4.1"
 dependencies = [
  "clap",
  "clap_complete",
- "xtask-lib",
-]
-
-[[package]]
-name = "xtask-lib"
-version = "0.1.0"
-dependencies = [
  "serde_json",
  "toml_edit",
 ]

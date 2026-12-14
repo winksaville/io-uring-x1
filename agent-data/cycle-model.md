@@ -2,24 +2,29 @@
 
 A cycle's record shown as specimens rather than skeletons: the `config loader` cycle, a ladder
 mid-run, and the `version flag` cycle, a single-step cycle after its closing. Copy the shape, not
-the words. The rules are in [The In Progress block](notes.md#the-in-progress-block) and [Cycle
-shape](../AGENTS.md#cycle-shape).
+the words. The rules are in [The In Progress block](notes.md#the-in-progress-block) and
+[Cycle shape](../AGENTS.md#cycle-shape).
 
 Who writes what:
 
-- `vc-x1 cycle --open --title` writes the scaffold: the title, the five item headings, the `##
+- `vc-x1 cycle plan start TITLE` writes the scaffold: the title, the five item headings, the `##
   Todo` entry's text under Problem, the opening and closing rung subsections, and the ladder of
   the two in `zTOC.md`.
 - The user and the agent write the rest, the planning being theirs: the items, and each work rung
   as a `#####` heading under `#### Rungs` with its intent, between the bookends.
-- The tool makes the ladder from those headings, `cycle --ladder` and every cycle commit, each
-  rung's number its position and each marker computed from the commits, so no marker is typed.
-- `cycle --close` moves the block to `## Closed`, a single-step cycle's without its `#### Rungs`.
+- The tool makes the ladder from those headings, `cycle ladder` and every cycle commit, each
+  rung's number its position and `(done)` computed from the commits, so no marker is typed, and
+  `rung next` marks the rung it starts `(current)` until the next `rung next`, its review commit
+  included.
+- `cycle plan commit` commits the plan, the opening, `rung commit` each work rung's review commit,
+  and `rung squash` each fix into it.
+- `cycle close <target>` moves the block to `## Closed`, and `cycle close --squash`, the cycle made
+  one commit, moves it without its `#### Rungs`.
 
 ## A ladder, mid-run
 
-The `config loader` cycle with its opening committed and its one work rung current, `TODO.md >
-## In Progress`:
+The `config loader` cycle with its opening committed and its one work rung current,
+`TODO.md > ## In Progress`:
 
 ```
 ## In Progress
@@ -39,20 +44,20 @@ call alike.
 #### Acceptance check
 
 `cargo test` passes with a new test that loads a config from a fixture file without touching `main`,
-and `vc-x1 validate-config` reports the same findings as before the move.
+and `vc-x1 check config` reports the same findings as before the move.
 
 #### Deliberation
 
 - One work rung, not two: the parser and the loader were going to be split first and moved second,
   but the move is what forces the split, so doing them together is fewer edits.
-- The acceptance check compares `validate-config`'s output rather than asserting on internals, so a
+- The acceptance check compares `check config`'s output rather than asserting on internals, so a
   later rename inside the module does not invalidate it.
 
 #### Rungs
 
 The rung subsections, in the ladder's order. The ladder itself is in `zTOC.md > ## Ladder`.
 
-##### refactor: extract config loader opening
+##### refactor: extract config loader (opening)
 
 The cycle's first commit, carrying its plan: the bookmark, the last cycle's record deleted, and the
 Todo entry moved into this block.
@@ -62,7 +67,7 @@ Todo entry moved into this block.
 Loading and parsing are one function, so the CLI cannot load without parsing and a test cannot parse
 without a file on disk.
 
-##### refactor: extract config loader closing
+##### refactor: extract config loader (closing)
 
 Closing out the cycle.
 ```
@@ -83,29 +88,29 @@ without a file on disk.
   - `config/parser.rs` takes text and returns the schema, so a test hands it a string and never
     touches the filesystem.
     - the error type stays shared for now, since splitting it would change the messages
-      `validate-config` prints and the acceptance check compares them
+      `check config` prints and the acceptance check compares them
 * `main` still reaches into the parse result by field.
   - `main` calls `config::load` and receives the schema, so the field access moves behind the module
     boundary and the CLI no longer knows the file's shape.
 ```
 
 The same cycle's ladder, `zTOC.md > ## Ladder`, made by the tool, linking across to the
-subsections:
+subsections, the work rung started by `rung next` and not yet committed:
 
 ```
 ## Ladder
 
-- 0 (done) [refactor: extract config loader opening](TODO.md#refactor-extract-config-loader-opening)
+- 0 (done) [refactor: extract config loader (opening)](TODO.md#refactor-extract-config-loader-opening)
 - 1 (current) [refactor: split loader from parser](TODO.md#refactor-split-loader-from-parser)
-- [refactor: extract config loader closing](TODO.md#refactor-extract-config-loader-closing)
+- [refactor: extract config loader (closing)](TODO.md#refactor-extract-config-loader-closing)
 ```
 
-Its closing, `cycle --close --multi-step --trapezoid main`, makes the closing commit, every marker
+Its closing, `cycle close main`, a trapezoid, makes the closing commit, every marker
 `(done)` and the block moved whole to `## Closed`, its `#### Rungs` kept.
 
 ## A single-step cycle, closed
 
-The `version flag` cycle, one commit made by `cycle --close --single-step`, as `TODO.md > ## Closed`
+The `version flag` cycle, one commit made by `cycle close --squash`, as `TODO.md > ## Closed`
 holds it:
 
 ```

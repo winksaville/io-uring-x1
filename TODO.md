@@ -8,12 +8,7 @@ Its shape is [Todo format](agent-data/notes.md#todo-format).
 Where the agent was, for the agent that comes next. Ephemeral, never a record, read first at
 acquaint, acted on, and reset to `_None._` by the reader.
 
-- Check the Land: `main` at the single-step commit `build: pin zc-ring-x1 by git, not the sibling
-  path` in both repos and on origin, the bookmark `build-pin-zc-ring-x1-by-git-not-the-sibling-path`
-  gone locally and on origin, and `io-uring-x1 -V` reporting `0.2.1`.
-- Messages: the `m-12 m-13 m-14` batch in `../vc-x1-messages` was committed locally, `m-12` closed;
-  check it reached `main@origin`. `m-13` is left open for vc-x1's line linking its landed cycle, our
-  `done` already in it, and is closed once that line is there.
+_None._
 
 ## In Progress
 
@@ -37,11 +32,11 @@ Entries are in priority order, the first highest, and reprioritizing is moving a
 `###` heading, so a citation is a link to its anchor. Long-tail entries live in
 [todo-backlog.md](notes/todo-backlog.md). Use the [Prose form](agent-data/prose.md#prose-form).
 
-### feat: build and install by cargo xtask
+### feat: name the build's commit in -V
 
-`[build]`, `[install]`, and `[profile.*]` in `.vc-config.md` are the project's knowledge in vc-x1's
-config, as `[validate]` was before `cargo xtask validate`. Move them into xtask, `cargo xtask install
---profile dev` for one, with a `custom.md` override where the agent-files name `vc-x1 install`.
+`io-uring-x1 -V` prints the version alone, so two builds of one rung, before and after a fix, read
+the same. A `build.rs` compiles in `XTASK_BUILD_COMMIT` and `XTASK_BUILD_STATE`, which every xtask
+build passes, and `-V` prints `<version>+<commit>`, `.dirty` after it when `@` held edits.
 
 ### feat: io-uring-x1 completes its own flags
 
@@ -50,28 +45,6 @@ config, as `[validate]` was before `cargo xtask validate`. Move them into xtask,
 `io-uring-x1-dev` its own the same way. The depths complete to the powers of two up to the kernel's
 limits, 32768 for the SQ and 65536 for the CQ, the values the kernel rounds to. It needs
 `clap_complete` with `unstable-dynamic`, as xtask's does.
-
-### feat: cx run hands completion to the binary
-
-Once the binary's arguments have begun, `cargo xtask run` completes nothing, where it could ask the
-binary. In `xtask-lib`'s `run`, run the built `target/debug/<bin>` with `COMPLETE=bash`, the words
-after `run` given with the binary's name first, and relay its answer, so `cx run --sq-entries <tab>`
-offers the depths. A tab never builds: no binary built, no completion, and one a build behind
-completes a build behind. Waits on `feat: io-uring-x1 completes its own flags`, and serves any
-binary with `CompleteEnv`.
-
-### refactor: read cargo metadata into typed structs
-
-`xtask-lib`'s `run` reads `cargo metadata` as a `serde_json::Value`, indexed by name, so a typo or a
-schema change reads as a silent `Null`, and `binaries` falls back with `unwrap_or(&empty)` twice.
-Deserialize into `Metadata`, `Package`, and `Target` structs with serde's derive, owned `String`s,
-so a missing field is a parse error and the fallbacks go. Clarity, not speed: the parse is
-microseconds beside the `cargo metadata` process.
-
-### feat: share the xtask library across repos
-
-This cycle makes xtask a library within this workspace. Moving it into its own repo, a git or path
-dependency, lets vc-x1, whose xtask this one was modelled on, and other projects use one copy.
 
 ## Ideas
 
@@ -87,40 +60,121 @@ _See [bugs.md](notes/bugs.md).
 The last cycle's finished record, moved here whole by its closing commit and deleted by the next
 opening ([Cycle-record](AGENTS.md#cycle-record)).
 
-### build: pin zc-ring-x1 by git, not the sibling path
+### agent-files(adoption): v0.3.3
 
 #### Problem
 
-`zc-ring-x1` is a path dependency on `../zc-ring-x1`, so a build takes whatever that working copy
-holds and a clone without the sibling does not build. Switch to `git =
-"https://github.com/winksaville/zc-ring-x1.git"` at `tag = "v0.19.7"` (`8cc34343`), the latest tag,
-zc-ring-x1 having tagged its versions in reply to `m-12` in `../vc-x1-messages`. `core::error::Error`
-for zc-ring-x1's error types, so `?` reaches `Box<dyn Error>`, was not asked, and is a later message
-if it is wanted.
+The workspace carries the agent-files `v0.3.1-13` draft. `v0.3.3` hands every build, validate, and
+install to the project's own tasks and names them from a `CONTRIBUTING.md`, which this project does
+not have. Its xtask has no build or install task and one validation level of the three the rules
+name, and `.vc-config.md` still holds the tables of `vc-x1` commands since retired.
 
 #### Solution
 
-`Cargo.toml` names zc-ring-x1 by `git = "https://github.com/winksaville/zc-ring-x1.git"` and `tag =
-"v0.19.7"`, the `path` dropped, and `Cargo.lock` records the git source at `8cc34343`, so every
-build takes the tagged commit whatever `../zc-ring-x1` holds.
+The `v0.3.3` set is taken as vc-x1 has it, and the project has what it asks for. vc-x1's `xtask/`,
+unedited, replaces ours and `xtask-lib`. Both configs are in the style `vc-x1 config` prints,
+without the retired tables and with `bump` named. `CONTRIBUTING.md` names each task as the
+agent-files do, with its command.
 
 #### Acceptance check
 
-`Cargo.lock` gives zc-ring-x1 0.19.7 the source
-`git+https://github.com/winksaville/zc-ring-x1.git?tag=v0.19.7#8cc34343...`, `cargo xtask validate`
-passes, and a clone of the cycle's tip into a directory with no `zc-ring-x1` sibling builds with
-`cargo build --locked` and passes `cargo test`.
+- `vc-x1 agent-files diff --from ../vc-x1` and `vc-x1 xtask diff --from ../vc-x1` both exit zero.
+- `cargo xtask validate full` and `cargo xtask validate full --release` pass.
+- `cargo xtask install` places `io-uring-x1-dev`, and its `-V` prints the version in `Cargo.toml`.
+- `vc-x1 check config` passes, and no file outside the records names `xtask-lib`, `vc-x1 build`, or
+  `vc-x1 install`.
+- Every command in `CONTRIBUTING.md > ## Tasks` is one `cargo xtask -h` or cargo itself has.
+
+Passed at the closing, the install run at each rung, since it takes a build of a commit and not of
+the closing's edits.
 
 #### Deliberation
 
-- The tag, not a `rev`: zc-ring-x1 tags every Land now, so a tag names the version as the manifest
-  does and a later move is a one-word edit. `Cargo.lock` holds the commit, so a moved tag cannot
-  change a `--locked` build silently.
-- v0.19.7, not v0.19.5: the working copy's `Cargo.lock` already builds against 0.19.7, taken from
-  the sibling path, so the pin keeps the code that builds today.
-- `version = "0.19.7"` is kept beside the git source, so Cargo checks the tagged commit's manifest
-  against it.
-- Single-step, not a ladder: the change is one manifest line and the lockfile it implies, so the
-  planned work rung was dropped and the cycle is one commit.
+- One cycle: the agent-files and the tasks they name land together.
+  - Apart, `main` would carry rules citing tasks and a file that do not exist.
+- The set in the opening: the agent-files are committed with the plan, not by a rung.
+  - The cycle runs by these rules from its first commit, and the copy is verbatim, so there is
+    nothing in it to review apart from the choice to take it.
+- A verbatim xtask: `xtask/` is vc-x1's, unedited, and what is this project's goes in `Cargo.toml`'s
+  `[workspace.metadata.xtask]`.
+  - `vc-x1 xtask copy` then brings later versions, where an edit here would make each a merge.
+  - The one list set is `validate-fast`. Its default, `cargo test --bins`, leaves out the library's
+    tests, where the ring and the driver are. The other levels are the defaults.
+- No `xtask-lib`: the copied xtask holds its own tasks and depends on no library of ours.
+  - Four Todos go with it. Build and install by xtask, and completion handed to the binary, are what
+    the copy does. Typed cargo metadata and sharing the library were about the code removed.
+- Validation that formats: `validate full` runs `cargo fmt`, where ours only checked the format.
+  - The per-rung flow formats before the diff is read, so the full run has nothing left to rewrite.
+- The configs replaced, not trimmed: the new style comes in with the retired tables' removal.
+  - The file is edited once, and the merge is `[version]` alone, every other setting of ours being
+    in the new output or at its default.
+- The commit in `-V` is left out: the rules' install names `@-`'s commit, and this binary prints the
+  version alone.
+  - It needs a `build.rs`, a change to the artifact and not to the adoption, so it is a Todo. Each
+    rung has its own version until then.
+
+#### Rungs
+
+The rung subsections, in the ladder's order. The ladder itself is in `zTOC.md > ## Ladder`.
+
+##### agent-files(adoption): v0.3.3 (opening)
+
+The cycle's first commit, carrying its plan and the `v0.3.3` agent-files, so the rungs after it run
+by the rules they adopt.
+
+##### build: replace our xtask with vc-x1's
+
+Our xtask cannot build or install and has no smoke, fast, and full levels. `vc-x1 xtask copy` puts
+vc-x1's in its place, `xtask-lib` and its workspace member go, xtask is optimized in dev for the
+hashing it does, and the Todos the copy answers are deleted.
+
+* xtask is vc-x1's directory as it is, so its own version says which copy this is and `vc-x1 xtask
+  diff` says whether it is still one.
+  - validation has three levels, and the full one formats where ours only checked the format
+  - install copies the binary the last validation kept, so what is installed is what was tested
+  - a binary that answers clap's completion requests completes after `cargo xtask run`
+* `validate-fast` adds `--lib` to the default, so a review's validation runs the ring's and the
+  driver's tests. `smoke` has no test of ours to run, so it is a build.
+
+##### chore: move the configs to the new style
+
+Both repos' `.vc-config.md` are in the old style, one fence with its documentation in comments, and
+hold tables of `vc-x1` commands that refuse to run. Each is replaced by what `vc-x1 config -s work`
+and `-s agent` print, our settings merged in, `[version]` gaining the `bump` that `rung next --ver`
+runs.
+
+* The documentation is prose and each table has a fence of its own, so a setting is made by
+  uncommenting its line, and a later config is merged by carrying over the uncommented lines alone.
+  - the settings before and after, read as TOML, differ by the retired tables and by `bump`
+* One edit to what `vc-x1 config` prints, beside the merge: its first line names this machine's path
+  and says later settings are not shown, so a plain "This workspace's configuration" replaces it.
+  - each repo's config is printed by its own `-s`, since the two together in one file would define
+    `[repos]` twice
+
+##### docs: add CONTRIBUTING.md
+
+The agent-files find the project's tasks and its agents' reading in a file that is not there. It is
+written from the set's starter, the README's tasks section points to it, and the README's claim that
+zc-ring-x1 is a sibling path is corrected. `custom.md`, ignored and so in no commit, drops what is
+out of date or now in `CONTRIBUTING.md`.
+
+* The tasks have one home: the README says how to run it and points at the table, and the table
+  names each task as the agent-files do, so a rule's "validate fast" is found by its name.
+* `custom.md` is left with the messaging rule alone.
+  - messaging is the family's, and `CONTRIBUTING.md` is in anyone's clone, so it is not there
+  - the validation override described the xtask that is gone
+  - the long-output commands are ones the agent-files' own rule covers, a validation, build, or test
+    run, and an unbounded log or diff
+* The table has no smoke: with no `tests/smoke.rs` it is a build, which validate fast does.
+
+##### agent-files(adoption): v0.3.3 (closing)
+
+Closing out the cycle.
+
+* A copied default is checked against this project's shape, not only run: xtask's fast level passed
+  while leaving out the library's tests, where the ring and the driver are, and the count of tests
+  showed it, not the result.
+* A message to `everyone` names no member, so a search for this project's name missed vc-x1's
+  request for this adoption until the closing. Reading the open threads found it.
 
 # References

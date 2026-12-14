@@ -41,8 +41,8 @@ file defines.
 - To point at a section of another file, use an inline link with an anchor rather than a bare
   number.
 - A definition is usually a path with an anchor, and may also be a **same-file fragment**,
-  `[N]: #<slug>`, which is how a ladder rung links its own subsection ([The In Progress
-  block](#the-in-progress-block)).
+  `[N]: #<slug>`, which is how a ladder rung links its own subsection
+  ([The In Progress block](#the-in-progress-block)).
 - A file's `# References` may be **re-packed** to a contiguous `[1]..[N]` in first-citation order,
   walking the file's prose top to bottom. A file-local rewrite: no other file moves, and a new ref
   may take the next free number, out of order being fine. Ask before re-packing, and never re-pack
@@ -63,9 +63,10 @@ auto-generated anchors. The de-facto reference implementation is
 reference links to more detail.
 
 - `## Continuation notes`: where the agent was, for the agent that comes next. Ephemeral, never a
-  record, `_None._` by default, written before a restart or a loss of context, and reset by the
-  agent that reads it, after filing each fact into its home or keeping the bullet whose fact has
-  none, so a reset never destroys the only copy of anything.
+  record, `_None._` by default, written before a restart or a loss of context, emptied by its
+  writer at a closing, each fact filed as a Todo, a Waiting entry, or a rung, and reset by the agent
+  that reads it, after filing each fact into its home or keeping the bullet whose fact has none, so
+  a reset never destroys the only copy of anything.
 - `## In Progress`: the running cycle's record ([Cycle-record](../AGENTS.md#cycle-record)).
 - `## Waiting`: important work that cannot start yet. Each entry names what it waits on and its
   rank once unblocked, and every opening checks the conditions.
@@ -74,8 +75,8 @@ reference links to more detail.
 - `## Ideas`: unranked.
 - `## Bugs`: a pointer to [bugs.md](../notes/bugs.md).
 - `## Closed`: the last cycle's finished record.
-- `# References`: the file-local reference definitions, the file's last section ([Reference
-  numbering](#reference-numbering)).
+- `# References`: the file-local reference definitions, the file's last section
+  ([Reference numbering](#reference-numbering)).
 
 Every adopter has one `TODO.md` of this shape. It is not an agent-file, since its content is the
 project's record, and `scripts/vc-dr-apply.sh` ships it as a skeleton: `## In Progress` reading
@@ -130,15 +131,15 @@ under a program heading, each one deeper):
 - **rungs**: a `#### Rungs` heading over the rung subsections, the ladder itself being `zTOC.md`'s
   ([zTOC format](#ztoc-format)), made by the tool from the subsections' headings, so a rung is
   written once, as its heading: one rung per step, `- 2 (done) [<title>](TODO.md#<slug>)`: the
-  rung's number, its position in the ladder from `0`, then the marker, `(done)` or `(current)`,
-  both first so they read down their columns, and a rung not yet started has neither, and an inline
-  link so the ladder is one list with nothing beside it to keep in step, its line as long as the
-  title makes it. A rung is `(done)` when a commit of its title is on the cycle's branch and
-  `(current)` when it is the first without one, so no marker is typed. `<title>` is the rung's
-  commit title, `<type>: <desc>` per [Conventional-commit
-  shape](prose.md#conventional-commit-shape-ladder--commit), so a `## Todo` entry is retitled as
-  its cycle title before `cycle --open` moves it. The first rung is `<cycle title> opening` and the
-  last `<cycle title> closing`, linked like the rest
+  rung's number, its position in the ladder from `0`, then the marker, `(done)` or `(current)`, both
+  first so they read down their columns, and a rung not yet started has neither, and an inline link
+  so the ladder is one list with nothing beside it to keep in step, its line as long as the title
+  makes it. A rung is `(current)` from `rung next` until the next `rung next`, its review commit
+  carrying the marker, and otherwise `(done)` when a commit of its title is on the cycle's branch,
+  so no marker is typed. `<title>` is the rung's commit title, `<type>: <desc>` per
+  [Conventional-commit shape](prose.md#conventional-commit-shape-ladder--commit), so a `## Todo`
+  entry is retitled as its cycle title before `cycle plan start` moves it. The first rung is
+  `<cycle title> (opening)` and the last `<cycle title> (closing)`, linked like the rest
 
 `#### Rungs` holds the **rung subsections**, one per rung in the ladder's order, the closing
 included, headed by the rung's exact title, so the ladder is their index. Each opens at laddering
@@ -149,33 +150,35 @@ the cycle." and completes at close-out with what closing taught, in problem/solu
 `_None._`.
 
 A rung is `- N (marker) [<title>](TODO.md#<slug>)` and carries no detail beyond that: the title
-links to the rung's subsection. A step is identified by its title (prose.md's [Steps are named, not
-numbered](prose.md#steps-are-named-not-numbered)), so a title carries no number, no version, and no
-SHA. The version-of-record still bumps for every rung and its suffix still encodes the stage, but
-that encoding belongs to the manifest and appears nowhere in prose.
+links to the rung's subsection. A step is identified by its title (prose.md's
+[Steps are named, not numbered](prose.md#steps-are-named-not-numbered)), so a title carries no
+number, no version, and no SHA. The version-of-record still bumps for every rung and its suffix
+still encodes the stage, but that encoding belongs to the manifest and appears nowhere in prose.
 
 A single-step cycle's ladder is one unlinked rung, `- N (marker) <cycle title>`, with no subsection
-under it: a subsection headed by the title would collide with the title heading's anchor ([Cycle
-shape](../AGENTS.md#cycle-shape)).
+under it: a subsection headed by the title would collide with the title heading's anchor
+([Cycle shape](../AGENTS.md#cycle-shape)).
 
 The block is the cycle's only record. A design finding that must outlive the cycle goes into a
 `notes/` file by the rung that made it ([Cycle-record](../AGENTS.md#cycle-record)).
 
 ## zTOC format
 
-`zTOC.md`, beside `TODO.md` at the work-repo root, is the workspace's index, so the running ladder
-and the files worth knowing are found without reading `TODO.md`'s length, and the `z` sorts it last
-in a listing. Its sections, in this order:
+`zTOC.md`, beside `TODO.md` at the work-repo root, is the workspace's table of contents, so the
+running ladder and the files worth knowing are found without reading `TODO.md`'s length, and the
+`z` sorts it last in a listing. Its sections, in this order:
 
 - `# TOC`, the title.
-- `## Ladder`: the cycle's ladder, its one copy, each rung with its marker as [The In Progress
-  block](#the-in-progress-block) shapes it, linking across to its subsection in `TODO.md`, since a
-  same-file link does not work in every markdown preview, zed's among them. Written by `vc-x1
-  cycle --open`, replacing the last cycle's, made again from the rung headings by `cycle --ladder`
-  and by every cycle commit, and kept by the closing commit, so the landmark's tree holds the
-  finished ladder beside its `## Closed`. Its grammar is strict: each rung a left-margin `- `
-  line, and the tool refuses to rewrite a ladder holding any other line but a blank one.
-- `## The TOC`: one link per file worth knowing, with what it holds, `TODO.md` first.
+- `## Ladder`: the cycle's ladder, its one copy, each rung with its marker as
+  [The In Progress block](#the-in-progress-block) shapes it, linking across to its subsection in
+  `TODO.md`, since a same-file link does not work in every markdown preview, zed's among them.
+  Written by `vc-x1 cycle plan start`, replacing the last cycle's, made again from the rung headings
+  by `cycle ladder` and by every cycle commit, and kept by the closing commit, so the landmark's
+  tree holds the finished ladder beside its `## Closed`. Its grammar is strict: each rung a
+  left-margin `- ` line, and the tool refuses to rewrite a ladder holding any other line but a blank
+  one.
+- `## The TOC`: one link per file worth knowing, with what it holds, `TODO.md` first, its line
+  linking the todo list as well, `[todo list](TODO.md#todo)`, so the Todos are one step away.
 
 Its links are inline, so it has no `# References`.
 
