@@ -14,17 +14,17 @@ the high-level *what*, sharpened to a *problem statement* where a surface calls 
 numbers and the wrap discipline live in [Line widths](#line-widths) below, their one home. One fact
 per bullet or sub-bullet beats a paragraph packing several. Avoid wall-of-prose paragraphs: they
 hide the structure that bullets make scannable. Punctuation that joins clauses without naming their
-relationship is the same failure at sentence scale. See [Semicolons](#semicolons) and [Typeable
-punctuation only](#typeable-punctuation-only).
+relationship is the same failure at sentence scale. See [Semicolons](#semicolons) and
+[Typeable punctuation only](#typeable-punctuation-only).
 
 Surfaces that use this shape:
 
-- Module / function / struct / field doc comments in `.rs` files. See [Doc
-  comments](code.md#doc-comments-on-every-file-function-and-method).
+- Module / function / struct / field doc comments in `.rs` files. See
+  [Doc comments](code.md#doc-comments-on-every-file-function-and-method).
 - Commit message bodies (both work-repo and agent-repo). The title is the commit-specific add-on.
   See [The per-rung flow](../AGENTS.md#the-per-rung-flow).
-- The cycle-record, `TODO.md > ## In Progress`. See [The In Progress
-  block](notes.md#the-in-progress-block).
+- The cycle-record, `TODO.md > ## In Progress`. See
+  [The In Progress block](notes.md#the-in-progress-block).
 - Todo entries in `TODO.md` when an entry needs more than one line of detail. Pure one-liners are
   still fine.
 
@@ -80,6 +80,15 @@ A defined term has one spelling, everywhere: `work-repo` and `agent-repo` are al
 spelling by how the term is used. Terminology in AGENTS.md defines the terms, and this section is
 where the spelling rule lives, since a glossary is read for meaning rather than for spelling.
 
+### A term is defined once, at a line's start
+
+A term is defined once, as `Term: definition` at the start of a line, so `rg '^Term:'` finds the
+definition and a plain search its uses ([why](rationale.md#a-term-is-defined-once-at-a-lines-start)).
+The protocol's terms are in `AGENTS.md > ## Terminology`, and a term of another subject is defined
+in the file of that subject, as `REV` and `REVSET` are in [jj.md](jj.md#revsets). A term used and
+defined nowhere is defined where it belongs, or the text names the definition it leans on. A second
+name for something that has one is replaced, not defined.
+
 ### Bullet form
 
 A bullet is a full sentence, capitalized and ending in a period or question mark, unless the list
@@ -105,6 +114,18 @@ touched, no mass sweeps. Write to the full width: wrap near the limit rather tha
 narrow wrap of older text, and a line that reads better long stays long (an URL, a literal report
 row, indented code in a comment).
 
+A link stays on one line, its text and destination, inline or reference-style, a style to strive
+for and not a requirement. One that does not fit within the width starts the next line, the text
+after it going on along that line, and one longer than the width alone is the exception, as an URL
+is. `check markdown` counts the links that span a line and fails on none
+([why](rationale.md#line-widths)).
+
+A code span stays on one line too, its backticks and what is between them, one that does not fit
+starting the next line. A span that wraps renders, unless the line it wraps to starts a block, a
+heading, a list item, or an HTML tag, which cuts it, so its backtick shows as text and the rest
+renders as that block. `check markdown` fails on a cut span and counts the others, a style count as
+for links.
+
 ### Problem-first shape
 
 `## In Progress` cycle blocks, `## Todo` entries, and commit bodies use a sharper form of the same
@@ -113,12 +134,12 @@ shape: a problem, then how it is answered, then the steps that get there.
 - **Problem statement** (the why): one or two sentences. Don't pad with intent, don't restate what
   follows it.
 - **Solution statement** (the what/how): what is done about the problem, in broad terms, answering
-  whatever question the problem statement raises. Surface-specific rules are in [Bullet content
-  differs by surface](#prose-form) above.
+  whatever question the problem statement raises. Surface-specific rules are in
+  [Bullet content differs by surface](#prose-form) above.
 - **Plan bullets** (the what/when), the steps. Formality differs by surface:
-  - In Progress: a committed ladder, one step per commit. See [Conventional-commit
-    shape](#conventional-commit-shape-ladder--commit) for the per-step title + `(current)` /
-    `(done)` form.
+  - In Progress: a committed ladder, one step per commit. See
+    [Conventional-commit shape](#conventional-commit-shape-ladder--commit) for the per-step title +
+    `(current)` / `(done)` form.
   - Todo entries: rough informal bullets, no numbering, formalized only when the entry is picked up
     into a cycle.
 
@@ -131,14 +152,24 @@ opening what it intended to do.
 
 ### Commit-body form
 
-The specimen is [commit-model.md](commit-model.md). A commit body is two plain paragraphs, and the
-rung's subsection in the record holds the full account, so the breakdown is written once.
+The specimen is [commit-model.md](commit-model.md). A commit body is the problem and the solution,
+two paragraphs, the solution's list of what the commit does when it does several things, and the
+rung's subsection in the record holds the full account, so the breakdown is written once. The list
+is a local trial (wink, 2026-12-06), kept to agent-files v0.3.1 if this cycle likes it, its fate
+decided there.
 
 - **The problem**, and it defines any word the title assumes. It is *this commit's*, never the
   cycle's: a body whose problem outruns what the diff resolves is describing something larger than
   the commit.
-- **The solution**, opening "Solution:", ending with the pointer to the record where it is at that
-  commit, "See details in TODO.md." No bullets, so a `--body` flag cannot mistake it for an option.
+- **The solution**, opening "Solution:", a sentence, and when the commit does several things a list
+  of them after it, a feature or fix an item in a few words, so each is read at a glance. The list
+  is in the same `--body` value as the sentence, joined by a blank line, so no value opens with a
+  hyphen that a flag parser would take for an option.
+- **The pointer**, a paragraph of its own, two lines, to the record where it is at that commit:
+  `See details in TODO.md:` and the heading exactly as written in `TODO.md`, with no quotes and no
+  period, never wrapped, `##### <rung title>` for a work rung, its subsection holding the full
+  account, and `### <cycle title>` for a bookend and a single-step cycle
+  ([why](rationale.md#commit-description)).
 - **A bookend body is a pointer**: an opening or closing commit resolves no problem of its own, so
   its body names the cycle by its title, "Opens the cycle ..." or "Closes the cycle ...", with the
   same pointer after it.
@@ -194,8 +225,8 @@ usually stands in for a structural decision that was not made. Make the decision
 - **A prose aside** takes a comma, parentheses, or two sentences. Often the aside should just go.
 
 Converting a heading moves its anchor. The em dash strips but the spaces on both sides survive, so
-`## A — B` slugs to `#a--b` while its colon form slugs to `#a-b` (see [Markdown anchor
-links](notes.md#markdown-anchor-links)). Re-point inbound links in the same commit.
+`## A — B` slugs to `#a--b` while its colon form slugs to `#a-b` (see
+[Markdown anchor links](notes.md#markdown-anchor-links)). Re-point inbound links in the same commit.
 
 Scope is the same as [Speculation marker](#speculation-marker), plus commit titles and everything
 under `src/`: doc comments, inline comments, and any user-visible string. Source is the surface a
@@ -207,20 +238,20 @@ names them. A banned character doing a job is a use and converts: `` `.expect(�
 Text quoted from outside this repo's prose (tool output, an error message, an already-published
 commit title) is transcribed, not written, so it keeps its characters, whether or not it sits in a
 code span. It matters most for commit titles: converting one stops it matching `git log --grep` and
-breaks the verbatim identity that [Conventional-commit
-shape](#conventional-commit-shape-ladder--commit) requires between a commit title and its ladder
-rung.
+breaks the verbatim identity that
+[Conventional-commit shape](#conventional-commit-shape-ladder--commit) requires between a commit
+title and its ladder rung.
 
 ### Conventional-commit shape (ladder / commit)
 
 ([why](rationale.md#conventional-commit-shape-ladder--commit))
 
-A ladder step and its commit description share a *title* shape, a [Conventional
-Commits](https://www.conventionalcommits.org/en/v1.0.0/) title (`<type>: <desc>`, an optional
-`(scope)` after the type: `feat(push): ...`) over [Prose form](#prose-form) detail. They differ in
-the title's marker (below) and in bullet *content*: commit bodies take the [Commit-body
-form](#commit-body-form), the ladder's are conceptual (see "Bullet *content* differs by surface"
-above). The shared template:
+A ladder step and its commit description share a *title* shape, a
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) title (`<type>: <desc>`, an
+optional `(scope)` after the type: `feat(push): ...`) over [Prose form](#prose-form) detail. They
+differ in the title's marker (below) and in bullet *content*: commit bodies take the
+[Commit-body form](#commit-body-form), the ladder's are conceptual (see "Bullet *content* differs by
+surface" above). The shared template:
 
 ```
 <title>                          # <title> is the commit's `<type>: <desc>`
@@ -253,29 +284,29 @@ the *cycle title*, the bare name no multi-step commit carries (see the bookends 
 cycle's commits collectable with one `git log --grep`, give the step titles a common greppable stem
 (e.g. `config loader`).
 
-**Cycle bookend titles**: a multi-step cycle's bookend commits are the cycle title plus a suffix, "
-opening" and " closing", or " dead-end closing" for a dead end, whose suffix the title cap does not
-bind, same type (`feat: dynamic warmup opening` / `feat: dynamic warmup closing`), so one `git log
---grep "<cycle title>"` returns the pair that brackets the ladder. The bare cycle title is the
-cycle's *name*: the block's title heading carries it, and no multi-step commit does, which is also
-what keeps the closing rung's subsection anchor clear of the title heading's. A single-step cycle's
-one commit is the cycle and keeps the bare title, in both repos and in its one ladder rung ([Cycle
-shape](../AGENTS.md#cycle-shape)). The type repeats across the pair even though the bookends are
-mostly bookkeeping: identical prefixes make them scannable. Rungs between keep their own titles on
-the stem.
+**Cycle bookend titles**: a multi-step cycle's bookend commits are the cycle title plus a suffix,
+" (opening)" and " (closing)", or " (dead-end closing)" for a dead end, whose suffix the title cap
+does not bind, same type (`feat: dynamic warmup (opening)` / `feat: dynamic warmup (closing)`), so
+one `git log --grep "<cycle title>"` returns the pair that brackets the ladder. The bare cycle title is
+the cycle's *name*: the block's title heading carries it, and no multi-step commit does, which is
+also what keeps the closing rung's subsection anchor clear of the title heading's. A single-step
+cycle's one commit is the cycle and keeps the bare title, in both repos and in its one ladder rung
+([Cycle shape](../AGENTS.md#cycle-shape)). The type repeats across the pair even though the bookends
+are mostly bookkeeping: identical prefixes make them scannable. Rungs between keep their own titles
+on the stem.
 
 ### Commit titles and descriptions
 
 ([why](rationale.md#commit-titles-and-descriptions))
 
-The vocabulary over the structure: [Conventional-commit
-shape](#conventional-commit-shape-ladder--commit) holds what a title and body are shaped like, and
-this section holds what may fill them. The title is a [Conventional
-Commit](https://www.conventionalcommits.org/), `<type>: <short description>` with an optional
-`(scope)`, at the width in [Line widths](#line-widths). The body is the [Commit-body
-form](#commit-body-form), wrapped per Line widths, with no version in title or body, no file list,
-and no deliberation. An agent commit takes its work commit's title and body. The trailers end the
-body, stamped by the tool, and a breaking change uses the hyphenated `BREAKING-CHANGE:`
+The vocabulary over the structure:
+[Conventional-commit shape](#conventional-commit-shape-ladder--commit) holds what a title and body
+are shaped like, and this section holds what may fill them. The title is a
+[Conventional Commit](https://www.conventionalcommits.org/), `<type>: <short description>` with an
+optional `(scope)`, at the width in [Line widths](#line-widths). The body is the
+[Commit-body form](#commit-body-form), wrapped per Line widths, with no version in title or body, no
+file list, and no deliberation. An agent commit takes its work commit's title and body. The trailers
+end the body, stamped by the tool, and a breaking change uses the hyphenated `BREAKING-CHANGE:`
 trailer key.
 
 #### Conventional commit types
@@ -299,10 +330,10 @@ slot then carries what the declaration says rather than a component. A project d
 here, in its own copy of this file, and the set declares for itself:
 
 - `agent-files`, the set's own lifecycle: `agent-files(<scope>): vX.Y.Z`, the description being the
-  agent-files version in its `v` spelling ([Agent-files
-  version](versioning.md#agent-files-version)), which keeps the formulaic titles unique and is the
-  one version a title may carry ([Versions live in the version-of-record
-  only](#versions-live-in-the-version-of-record-only)).
+  agent-files version in its `v` spelling
+  ([Agent-files version](versioning.md#agent-files-version)), which keeps the formulaic titles
+  unique and is the one version a title may carry
+  ([Versions live in the version-of-record only](#versions-live-in-the-version-of-record-only)).
   - The two scopes:
     - `proposal`, outbound work for others to adopt. The cycle bumps the agent-files version, and
       the title names the new one.
@@ -328,9 +359,9 @@ the position and then have to be maintained.
 - **Nothing renumbers.** Inserting, reordering or dropping a step edits the ladder list and nothing
   else. On an unlanded topic bookmark the rungs that already committed an older ladder come along.
   See [Cycles run on a bookmark](../AGENTS.md#cycles-run-on-a-bookmark).
-- **`## Todo` is ordered, not numbered**: priority is file order ([Todo
-  format](notes.md#todo-format)), so no rank number exists to be cited (the numbered form retired
-  2026-08-27).
+- **`## Todo` is ordered, not numbered**: priority is file order
+  ([Todo format](notes.md#todo-format)), so no rank number exists to be cited (the numbered form
+  retired 2026-08-27).
 
 ### Versions live in the version-of-record only
 
@@ -338,9 +369,9 @@ No version appears in durable prose: not in a ladder rung, a commit title, or a 
 manifest is the version's only written home (see [versioning.md](versioning.md)), and a commit's
 version is read from that file at that commit
 ([why](rationale.md#versions-live-in-the-version-of-record-only)). The one exception is the set's
-own version in an `agent-files` title, wherever that title appears ([Project-declared
-types](#project-declared-types)): it names an agreed text, not a build, and naming which is the
-title's job.
+own version in an `agent-files` title, wherever that title appears
+([Project-declared types](#project-declared-types)): it names an agreed text, not a build, and
+naming which is the title's job.
 
 **No surface records a version.** Which commit a version names is read from the manifest at that
 commit, and "what shipped in 0.42.0" is answered by `git log` on the manifest, not by a list kept in
@@ -358,8 +389,8 @@ What is barred is an adopter's repo appearing in universal text
 in the records of the project that earned it (the cycle-record, Todo entries), reachable from the
 commit that changed the agent-file. Dates are fine, since a date names a moment, not an adopter. A
 specimen in the scheme's own notation (an example version, an example bookmark name) is a use, not a
-reference, per the same distinction [Versions live in the version-of-record
-only](#versions-live-in-the-version-of-record-only) draws.
+reference, per the same distinction
+[Versions live in the version-of-record only](#versions-live-in-the-version-of-record-only) draws.
 
 ## Speculation marker
 

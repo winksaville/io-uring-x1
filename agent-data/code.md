@@ -88,3 +88,20 @@ match matches.len() {
 ```
 
 Tests (`#[cfg(test)]`) are exempt, since panicking on setup failure is the correct test behavior.
+
+## vc-x1's command shape
+
+How vc-x1's own commands read in their help, kept by the tests over the command tree in
+`src/main.rs`. Started by **chore: retirements, help, and code spans**, the rest of the shape, a
+command as a noun and its verbs, is the Todo **A hyphenated subcommand becomes a command and a
+flag**'s to add.
+
+- The help lists each command's subcommands and options alphabetically, `help`, `-h`, and `-V`
+  last, set once over the whole tree, so a new option takes its place with nothing to declare.
+- A `--scope`'s help names the scopes the command takes, each long and short, `w|work`, and clap's
+  `[possible values: ...]`, which repeats them without the short forms, is hidden.
+- An option that may be given more than once opens its help with "Repeatable:", or "Repeatable, or
+  a comma-separated list:" when a value also splits at commas, since clap's `<VALUE>` column shows
+  no `...` for it.
+- A retired spelling goes outright, a typed one getting clap's own error, the task commands' kept
+  refusals aside until the members adopt.

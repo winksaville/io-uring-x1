@@ -4,7 +4,11 @@ The workspace's index, in [zTOC format](agent-data/notes.md#ztoc-format).
 
 ## Ladder
 
-- 0 (done) build: pin zc-ring-x1 by git, not the sibling path
+- 0 (current) [agent-files(adoption): v0.3.3 (opening)](TODO.md#agent-filesadoption-v033-opening)
+- [build: replace our xtask with vc-x1's](TODO.md#build-replace-our-xtask-with-vc-x1s)
+- [chore: drop the config's retired tables](TODO.md#chore-drop-the-configs-retired-tables)
+- [docs: add CONTRIBUTING.md](TODO.md#docs-add-contributingmd)
+- [agent-files(adoption): v0.3.3 (closing)](TODO.md#agent-filesadoption-v033-closing)
 
 ## The TOC
 
