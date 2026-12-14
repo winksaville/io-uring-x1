@@ -30,8 +30,9 @@ name, and `.vc-config.md` still holds the tables of `vc-x1` commands since retir
 #### Solution
 
 Take the `v0.3.3` set as vc-x1 has it, and bring the project up to what it asks: vc-x1's `xtask/`
-copied verbatim in place of ours, `xtask-lib` removed with it, the config's retired tables dropped
-and its `bump` named, and a `CONTRIBUTING.md` with the project's tasks and what its agents read.
+copied verbatim in place of ours, `xtask-lib` removed with it, both configs moved to the style
+`vc-x1 config` prints, without the retired tables and with `bump` named, and a `CONTRIBUTING.md`
+with the project's tasks and what its agents read.
 
 #### Acceptance check
 
@@ -52,12 +53,16 @@ and its `bump` named, and a `CONTRIBUTING.md` with the project's tasks and what 
 - A verbatim xtask: `xtask/` is vc-x1's, unedited, and what is this project's goes in `Cargo.toml`'s
   `[workspace.metadata.xtask]`.
   - `vc-x1 xtask copy` then brings later versions, where an edit here would make each a merge.
-  - A trial copy of this workspace passed `validate full` with the defaults, so no list is set.
+  - The one list set is `validate-fast`. Its default, `cargo test --bins`, leaves out the library's
+    tests, where the ring and the driver are. The other levels are the defaults.
 - No `xtask-lib`: the copied xtask holds its own tasks and depends on no library of ours.
   - Four Todos go with it. Build and install by xtask, and completion handed to the binary, are what
     the copy does. Typed cargo metadata and sharing the library were about the code removed.
 - Validation that formats: `validate full` runs `cargo fmt`, where ours only checked the format.
   - The per-rung flow formats before the diff is read, so the full run has nothing left to rewrite.
+- The configs replaced, not trimmed: the new style comes in with the retired tables' removal.
+  - The file is edited once, and the merge is `[version]` alone, every other setting of ours being
+    in the new output or at its default.
 - The commit in `-V` is left out: the rules' install names `@-`'s commit, and this binary prints the
   version alone.
   - It needs a `build.rs`, a change to the artifact and not to the adoption, so it is a Todo. Each
@@ -78,10 +83,20 @@ Our xtask cannot build or install and has no smoke, fast, and full levels. `vc-x
 vc-x1's in its place, `xtask-lib` and its workspace member go, xtask is optimized in dev for the
 hashing it does, and the Todos the copy answers are deleted.
 
-##### chore: drop the config's retired tables
+* xtask is vc-x1's directory as it is, so its own version says which copy this is and `vc-x1 xtask
+  diff` says whether it is still one.
+  - validation has three levels, and the full one formats where ours only checked the format
+  - install copies the binary the last validation kept, so what is installed is what was tested
+  - a binary that answers clap's completion requests completes after `cargo xtask run`
+* `validate-fast` adds `--lib` to the default, so a review's validation runs the ring's and the
+  driver's tests. `smoke` has no test of ours to run, so it is a build.
 
-`.vc-config.md` configures `vc-x1 build` and `vc-x1 install`, which refuse to run. `[build]`,
-`[install]`, and `[profile.*]` go, and `[version]` gains the `bump` that `rung next --ver` runs.
+##### chore: move the configs to the new style
+
+Both repos' `.vc-config.md` are in the old style, one fence with its documentation in comments, and
+hold tables of `vc-x1` commands that refuse to run. Each is replaced by what `vc-x1 config -s work`
+and `-s agent` print, our settings merged in, `[version]` gaining the `bump` that `rung next --ver`
+runs.
 
 ##### docs: add CONTRIBUTING.md
 
@@ -108,12 +123,6 @@ Entries are in priority order, the first highest, and reprioritizing is moving a
 `###` heading, so a citation is a link to its anchor. Long-tail entries live in
 [todo-backlog.md](notes/todo-backlog.md). Use the [Prose form](agent-data/prose.md#prose-form).
 
-### feat: build and install by cargo xtask
-
-`[build]`, `[install]`, and `[profile.*]` in `.vc-config.md` are the project's knowledge in vc-x1's
-config, as `[validate]` was before `cargo xtask validate`. Move them into xtask, `cargo xtask install
---profile dev` for one, with a `custom.md` override where the agent-files name `vc-x1 install`.
-
 ### feat: name the build's commit in -V
 
 `io-uring-x1 -V` prints the version alone, so two builds of one rung, before and after a fix, read
@@ -127,28 +136,6 @@ build passes, and `-V` prints `<version>+<commit>`, `.dirty` after it when `@` h
 `io-uring-x1-dev` its own the same way. The depths complete to the powers of two up to the kernel's
 limits, 32768 for the SQ and 65536 for the CQ, the values the kernel rounds to. It needs
 `clap_complete` with `unstable-dynamic`, as xtask's does.
-
-### feat: cx run hands completion to the binary
-
-Once the binary's arguments have begun, `cargo xtask run` completes nothing, where it could ask the
-binary. In `xtask-lib`'s `run`, run the built `target/debug/<bin>` with `COMPLETE=bash`, the words
-after `run` given with the binary's name first, and relay its answer, so `cx run --sq-entries <tab>`
-offers the depths. A tab never builds: no binary built, no completion, and one a build behind
-completes a build behind. Waits on `feat: io-uring-x1 completes its own flags`, and serves any
-binary with `CompleteEnv`.
-
-### refactor: read cargo metadata into typed structs
-
-`xtask-lib`'s `run` reads `cargo metadata` as a `serde_json::Value`, indexed by name, so a typo or a
-schema change reads as a silent `Null`, and `binaries` falls back with `unwrap_or(&empty)` twice.
-Deserialize into `Metadata`, `Package`, and `Target` structs with serde's derive, owned `String`s,
-so a missing field is a parse error and the fallbacks go. Clarity, not speed: the parse is
-microseconds beside the `cargo metadata` process.
-
-### feat: share the xtask library across repos
-
-This cycle makes xtask a library within this workspace. Moving it into its own repo, a git or path
-dependency, lets vc-x1, whose xtask this one was modelled on, and other projects use one copy.
 
 ## Ideas
 

@@ -1,0 +1,38 @@
+# This workspace's default validation lists, compiled into xtask, so
+# the defaults have one source. `vc-x1 xtask copy` brings this file with
+# the rest of xtask/ as a base, and the workspace may then change it as
+# it may change any of xtask/, a workspace holding C code, say, building
+# and testing that too. A list in the root Cargo.toml, under the same
+# table, replaces a level's default whole: copy a level from here and
+# edit it.
+#
+# A command is an array of words, "cargo" the cargo running the task,
+# run from the workspace root with no shell. A cargo command that
+# builds is given the profile, dev unless --release or --profile, so a
+# list names none. `cargo xtask validate list` shows each level as it
+# will run.
+
+[workspace.metadata.xtask]
+
+# `cargo xtask validate smoke`, the quickest, at the end of a run of
+# edits: the few tests that start the binary, tests/smoke.rs. Used when
+# the workspace has a test target named `smoke`, else the smoke runs no
+# commands, the build alone.
+validate-smoke = [
+  ["cargo", "test", "--test", "smoke"],
+]
+
+# `cargo xtask validate fast`, before a diff is read: the binaries'
+# unit tests, run after the smoke's list.
+validate-fast = [
+  ["cargo", "test", "--bins"],
+]
+
+# `cargo xtask validate full`, after a commit, and with --release before
+# a release: the format, the lints, and every test, an ignored one
+# included, since a test left out of the full validation is a gap in it.
+validate-full = [
+  ["cargo", "fmt"],
+  ["cargo", "clippy", "--all-targets", "--", "-D", "warnings"],
+  ["cargo", "test", "--", "--include-ignored"],
+]
