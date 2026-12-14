@@ -19,7 +19,7 @@ const QUEUE_DEPTH: u32 = 8;
 /// Send NOPs through an io_uring built from its primitives, by way of two zc-ring-x1 spsc queues,
 /// printing each completion and the ring's indexes.
 #[derive(Parser, Debug)]
-// `version` gives `-V`, which `vc-x1 install` runs to read the version installed.
+// `version` gives `-V`, which `cargo xtask install` runs to print the version installed.
 #[command(version, max_term_width = 100)]
 struct Cli {
     /// The SQ's entries, rounded up to a power of two by the kernel

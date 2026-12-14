@@ -113,6 +113,15 @@ written from the set's starter, the README's tasks section points to it, and the
 zc-ring-x1 is a sibling path is corrected. `custom.md`, ignored and so in no commit, drops what is
 out of date or now in `CONTRIBUTING.md`.
 
+* The tasks have one home: the README says how to run it and points at the table, and the table
+  names each task as the agent-files do, so a rule's "validate fast" is found by its name.
+* `custom.md` is left with the messaging rule alone.
+  - messaging is the family's, and `CONTRIBUTING.md` is in anyone's clone, so it is not there
+  - the validation override described the xtask that is gone
+  - the long-output commands are ones the agent-files' own rule covers, a validation, build, or test
+    run, and an unbounded log or diff
+* The table has no smoke: with no `tests/smoke.rs` it is a build, which validate fast does.
+
 ##### agent-files(adoption): v0.3.3 (closing)
 
 Closing out the cycle.
