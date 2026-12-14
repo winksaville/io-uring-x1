@@ -98,6 +98,14 @@ hold tables of `vc-x1` commands that refuse to run. Each is replaced by what `vc
 and `-s agent` print, our settings merged in, `[version]` gaining the `bump` that `rung next --ver`
 runs.
 
+* The documentation is prose and each table has a fence of its own, so a setting is made by
+  uncommenting its line, and a later config is merged by carrying over the uncommented lines alone.
+  - the settings before and after, read as TOML, differ by the retired tables and by `bump`
+* One edit to what `vc-x1 config` prints, beside the merge: its first line names this machine's path
+  and says later settings are not shown, so a plain "This workspace's configuration" replaces it.
+  - each repo's config is printed by its own `-s`, since the two together in one file would define
+    `[repos]` twice
+
 ##### docs: add CONTRIBUTING.md
 
 The agent-files find the project's tasks and its agents' reading in a file that is not there. It is

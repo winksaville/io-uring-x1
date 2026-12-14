@@ -5,8 +5,8 @@ The workspace's index, in [zTOC format](agent-data/notes.md#ztoc-format).
 ## Ladder
 
 - 0 (done) [agent-files(adoption): v0.3.3 (opening)](TODO.md#agent-filesadoption-v033-opening)
-- 1 (current) [build: replace our xtask with vc-x1's](TODO.md#build-replace-our-xtask-with-vc-x1s)
-- [chore: move the configs to the new style](TODO.md#chore-move-the-configs-to-the-new-style)
+- 1 (done) [build: replace our xtask with vc-x1's](TODO.md#build-replace-our-xtask-with-vc-x1s)
+- 2 (current) [chore: move the configs to the new style](TODO.md#chore-move-the-configs-to-the-new-style)
 - [docs: add CONTRIBUTING.md](TODO.md#docs-add-contributingmd)
 - [agent-files(adoption): v0.3.3 (closing)](TODO.md#agent-filesadoption-v033-closing)
 
